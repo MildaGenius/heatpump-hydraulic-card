@@ -254,6 +254,31 @@
       && old.entities.primary_pump_state === 'binary_sensor.page49_circulation_pump'
       && old.entities.hc_pump === 'binary_sensor.page49_circulation_pump_output'
       && old.entities.valve === 'binary_sensor.page49_dhw_heating', 'Acond keeps supporting the catalog suggested IDs and pump roles');
+    const renamed = [
+      ['binary_sensor.technicka_mistnost_acond_heat_pump_compressor', 'page49_y6_2_bool_i', 'on'],
+      ['binary_sensor.hp_primary_pump', 'page49_y7_1_bool_i', 'on'],
+      ['binary_sensor.system_pump', 'page49_y7_2_bool_i', 'on'],
+      ['binary_sensor.hp_fan', 'page49_y6_4_bool_i', 'on'],
+      ['binary_sensor.hot_water_route', 'page49_y6_0_bool_i', 'off'],
+      ['sensor.hp_flow_temp', 'page49_r6276_real_1f', ['36.0', '°C']],
+      ['sensor.outdoor_temp', 'page49_r6284_real_1f', ['4.1', '°C']],
+      ['sensor.dhw_temp', 'page49_r6296_real_1f', ['48.5', '°C']],
+      ['sensor.dhw_target', 'page49_r815_real_1f', ['50', '°C']],
+      ['sensor.buffer_temp', 'page49_r6264_real_1f', ['34.0', '°C']],
+      ['sensor.buffer_target', 'page49_r6320_real_1f', ['32.0', '°C']],
+      ['sensor.room_temp', 'page49_r6288_real_1f', ['20.8', '°C']],
+      ['sensor.room_target', 'page49_r190_real_1f', ['21.0', '°C']],
+    ];
+    const renamedStates = Object.fromEntries(renamed.map(([id, key, value]) => [id, value]));
+    const renamedRegistry = Object.fromEntries(renamed.map(([id, translation_key]) => [id,
+      { platform: 'acond_integration', translation_key }]));
+    const renamedHass = hassOf(toStates(renamedStates), renamedRegistry);
+    const renamedConfig = C._resolve({ preset: 'acond_integration' }, renamedHass);
+    check(C.getStubConfig(renamedHass).preset === 'acond_integration'
+      && renamedConfig.entities.compressor === 'binary_sensor.technicka_mistnost_acond_heat_pump_compressor'
+      && renamedConfig.entities.flow === 'sensor.hp_flow_temp'
+      && renamedConfig.entities.valve === 'binary_sensor.hot_water_route',
+    'Acond resolves stable integration translation keys despite custom entity IDs');
   }
 
   // 5-00. Two integrations for one heat pump (#143): the preset with more live core entities wins, a tie keeps the order

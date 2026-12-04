@@ -1591,15 +1591,37 @@ const HFC_PRESETS = {
     primary_pump: true,
     auto_circuits: false,
     detect: (ctx) => {
-      const id = ctx.match(/^binary_sensor\.(page49|acond_heat_pump)_compressor(?:_(\d+))?$/, 'acond_integration');
-      const m = id && id.match(/^binary_sensor\.(page49|acond_heat_pump)_compressor(?:_(\d+))?$/);
+      if (ctx.key('acond_integration', 'binary_sensor', 'page49_y6_2_bool_i')
+        || ctx.key('acond_integration', 'binary_sensor', 'page61_y6_2_bool_i')) return 'registry';
+      const re = /^binary_sensor\.(page49|(?:[a-z0-9]+_)*acond_heat_pump)_compressor(?:_(\d+))?$/;
+      const id = ctx.match(re, 'acond_integration');
+      const m = id && id.match(re);
       return m ? `${m[1]}${m[2] ? `_${m[2]}` : ''}` : undefined;
     },
-    entities: (p) => {
-      const m = /^(page49|acond_heat_pump)(_\d+)?$/.exec(p);
+    entities: (p, i, ctx) => {
+      if (p === 'registry') {
+        const key = (domain, ...translationKeys) => translationKeys
+          .map((translationKey) => ctx.key('acond_integration', domain, translationKey)).filter(Boolean);
+        return {
+          compressor: key('binary_sensor', 'page49_y6_2_bool_i', 'page61_y6_2_bool_i'),
+          primary_pump_state: key('binary_sensor', 'page49_y7_1_bool_i', 'page61_y7_1_bool_i'),
+          hc_pump: key('binary_sensor', 'page49_y7_2_bool_i', 'page61_y7_2_bool_i'),
+          fan_speed: key('binary_sensor', 'page49_y6_4_bool_i', 'page61_y6_4_bool_i'),
+          valve: key('binary_sensor', 'page49_y6_0_bool_i', 'page61_y6_0_bool_i'),
+          flow: key('sensor', 'page49_r6276_real_1f'),
+          outdoor: key('sensor', 'page49_r72_real_1f', 'page49_r6284_real_1f', 'page49_average_outdoor_temperature'),
+          dhw_top: key('sensor', 'page49_r6296_real_1f'),
+          dhw_target: key('sensor', 'page49_r815_real_1f', 'page49_target_dhw_temperature', 'page49_r721_real_1f'),
+          buffer_top: key('sensor', 'page49_r6264_real_1f'),
+          buffer_target: key('sensor', 'page49_r6320_real_1f'),
+          room: key('sensor', 'page49_r6288_real_1f'),
+          room_target: key('sensor', 'page49_r190_real_1f', 'page49_desired_room_temperature'),
+        };
+      }
+      const m = /^(page49|(?:[a-z0-9]+_)*acond_heat_pump)(_\d+)?$/.exec(p);
       const stem = m?.[1] || 'page49'; const suffix = m?.[2] || '';
-      const s = (...names) => names.map((name) => stem === 'page49' ? `sensor.page49_${name}${suffix}` : `sensor.acond_heat_pump_${name}${suffix}`);
-      const b = (...names) => names.map((name) => stem === 'page49' ? `binary_sensor.page49_${name}${suffix}` : `binary_sensor.acond_heat_pump_${name}${suffix}`);
+      const s = (...names) => names.map((name) => `sensor.${stem}_${name}${suffix}`);
+      const b = (...names) => names.map((name) => `binary_sensor.${stem}_${name}${suffix}`);
       return stem === 'page49' ? {
         compressor: b('compressor'),
         primary_pump_state: b('circulation_pump'),

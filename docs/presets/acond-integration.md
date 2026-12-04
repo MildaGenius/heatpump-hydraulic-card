@@ -11,7 +11,7 @@ type: custom:heatpump-hydraulic-card
 preset: acond_integration
 ```
 
-The preset detects the compressor on the `acond_integration` platform. It supports both the catalog ID `binary_sensor.page49_compressor` and the entity IDs reported by a Home Assistant installation, such as `binary_sensor.acond_heat_pump_compressor`.
+The preset identifies Acond entities through the integration's stable entity-registry translation keys, so changing an entity ID does not break detection or mapping. Older catalog IDs such as `binary_sensor.page49_compressor` and IDs reported by a Home Assistant installation such as `binary_sensor.acond_heat_pump_compressor` remain supported as a fallback.
 
 The preset maps:
 
